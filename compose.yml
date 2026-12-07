@@ -1,0 +1,10 @@
+services:
+  smartauto:
+    image: node:22
+    restart: unless-stopped
+    working_dir: /app
+    command: node server.js
+    environment:
+    - SUBMIT_KEY=${SUBMIT_KEY}
+    volumes:
+    - ./smartauto-server:/app
