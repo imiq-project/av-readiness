@@ -18,7 +18,7 @@ const KEY = process.env.SUBMIT_KEY || "";   /* set a long random string! */
 const BASE = (process.env.BASE_PATH || "").replace(/\/$/, "");
 const PUB = path.join(__dirname, "public");
 
-const db = new DatabaseSync(path.join(__dirname, "submissions.db"));
+const db = new DatabaseSync(path.join("/data/submissions.db"));
 db.exec(`CREATE TABLE IF NOT EXISTS submissions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   received_at TEXT NOT NULL,

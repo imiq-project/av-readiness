@@ -1,10 +1,14 @@
 services:
   smartauto:
-    image: node:22
+    build: .
     restart: unless-stopped
-    working_dir: /app
-    command: node server.js
     environment:
     - SUBMIT_KEY=${SUBMIT_KEY}
+    - BASE_PATH=/av-readiness
+    ports:
+      - 7000:3000
     volumes:
-    - ./smartauto-server:/app
+      - smartauto_data:/data
+
+volumes:
+  smartauto_data:
