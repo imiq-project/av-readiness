@@ -1,0 +1,11 @@
+{
+  "name": "av-rri-submission-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static hosting + submission endpoint (built-in SQLite) for the Automated Vehicle Regional Readiness Index (AV-RRI) — no dependencies",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node server.js",
+    "export": "node export_json.js"
+  }
+}
