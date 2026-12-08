@@ -18,7 +18,12 @@ const KEY = process.env.SUBMIT_KEY || "";   /* set a long random string! */
 const BASE = (process.env.BASE_PATH || "").replace(/\/$/, "");
 const PUB = path.join(__dirname, "public");
 
-const db = new DatabaseSync(path.join("/data/submissions.db"));
+/* Everything the server writes (database, map_overrides.json, mail.key) lives
+   in DATA_DIR: /data in the Docker image (the persistent volume), otherwise
+   next to this file. Files in /app are lost whenever the image is rebuilt. */
+const DATA = process.env.DATA_DIR || (fs.existsSync("/data") ? "/data" : __dirname);
+process.env.DATA_DIR = DATA;   /* mailer.js reads it for mail.key */
+const db = new DatabaseSync(path.join(DATA, "submissions.db"));
 db.exec(`CREATE TABLE IF NOT EXISTS submissions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   received_at TEXT NOT NULL,
@@ -73,7 +78,7 @@ function limited(ip) {
    <id> is the "id" shown for each assessment in regions.json. "group"
    puts assessments of the same region together (assessment history),
    also with a region already on the map, by its name. */
-const OVR_FILE = path.join(__dirname, "map_overrides.json");
+const OVR_FILE = path.join(DATA, "map_overrides.json");
 const DIMS = ["PG", "TSQ", "IP", "SR"];
 const COUNTRY = { AL:"Albania", AT:"Austria", BA:"Bosnia and Herzegovina", BE:"Belgium", BG:"Bulgaria",
   CH:"Switzerland", CY:"Cyprus", CZ:"Czechia", DE:"Germany", DK:"Denmark", EE:"Estonia", EL:"Greece",
@@ -241,6 +246,13 @@ access.attachOutreach(admin.outreach);
 
 http.createServer((req, res) => {
   const url = new URL(req.url, "http://x");
+
+  /* /av-readiness without the trailing slash: relative links on the page
+     (map.html, map_teaser.html, privacy.html) would point to the site root */
+  if (BASE && url.pathname === BASE && (req.method === "GET" || req.method === "HEAD")) {
+    res.writeHead(301, { Location: BASE + "/" + url.search });
+    return res.end();
+  }
 
   /* --- admin console --- */
   if (admin.handles(url.pathname)) return admin.handle(req, res, url);

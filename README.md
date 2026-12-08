@@ -34,7 +34,7 @@ cd av-readiness
 docker compose up --build
 ```
 
-With the included Compose configuration, the service is available at [http://localhost:7000](http://localhost:7000). Compose creates a persistent volume for the SQLite database. Stop the service with `docker compose down`; the volume and its data are retained.
+With the included Compose configuration, the service is available at [http://localhost:7000/av-readiness/](http://localhost:7000/av-readiness/). Put `SUBMIT_KEY`, `ADMIN_USER` and `ADMIN_PASS_HASH` in a `.env` file next to `compose.yml`. Compose creates a persistent volume for the SQLite database. Stop the service with `docker compose down`; the volume and its data are retained.
 
 ## Configuration
 
@@ -48,6 +48,8 @@ The server reads configuration from environment variables:
 | `ADMIN_USER` | Optional admin-console username. Defaults to `smartauto`. |
 | `ADMIN_PASS_HASH` | Enables the admin console when set. Generate credentials with `node admin_setup.js <username>`. |
 | `ADMIN_TOTP` | Optional TOTP secret for an additional admin sign-in factor. |
+| `MAIL_KEY` | Optional key (32 bytes, base64) that encrypts the mail password stored by the console. Without it the server creates `mail.key` in the data directory. |
+| `DATA_DIR` | Where the server keeps `submissions.db`, `map_overrides.json` and `mail.key`. Defaults to `/data` if that exists, otherwise the app folder. |
 
 For a self-hosted deployment, configure the assessment page's `CONFIG.submitUrl` to point to that deployment's `/submit` endpoint, with the matching `SUBMIT_KEY` if one is set. Rebuild the image after changing the page.
 
@@ -60,7 +62,7 @@ For production, keep the service behind an HTTPS reverse proxy and do not expose
 - `/admin` serves the administration console when enabled.
 - `POST /submit` accepts assessment submissions.
 
-Runtime submissions are stored in `/data/submissions.db`. The CI workflow builds and publishes the application image; it does not export the runtime database.
+Runtime data is stored in `/data`: `submissions.db`, `mail.key` (created when a mail account is entered in the console) and `map_overrides.json`. All three must survive a container rebuild; without `mail.key` the stored mail password can no longer be decrypted and has to be entered again. The CI workflow builds and publishes the application image; it does not export the runtime database.
 
 ## Docker image tags
 

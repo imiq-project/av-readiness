@@ -2,7 +2,8 @@
    (drag & drop). Run server-side: node export_json.js */
 const fs = require("node:fs"), path = require("node:path");
 const { DatabaseSync } = require("node:sqlite");
-const db = new DatabaseSync(path.join(__dirname, "submissions.db"), { readOnly: true });
+const DATA = process.env.DATA_DIR || (fs.existsSync("/data") ? "/data" : __dirname);
+const db = new DatabaseSync(path.join(DATA, "submissions.db"), { readOnly: true });
 const out = path.join(__dirname, "export");
 fs.mkdirSync(out, { recursive: true });
 let n = 0;

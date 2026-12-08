@@ -5,6 +5,12 @@ services:
     environment:
     - SUBMIT_KEY=${SUBMIT_KEY}
     - BASE_PATH=/av-readiness
+    # admin console (/av-readiness/admin): off as long as ADMIN_PASS_HASH is empty
+    - ADMIN_USER=${ADMIN_USER:-smartauto}
+    - ADMIN_PASS_HASH=${ADMIN_PASS_HASH:-}
+    - ADMIN_TOTP=${ADMIN_TOTP:-}
+    # optional; without it the server keeps mail.key in /data
+    - MAIL_KEY=${MAIL_KEY:-}
     ports:
       - 7000:3000
     volumes:

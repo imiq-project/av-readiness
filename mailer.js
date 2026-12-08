@@ -5,7 +5,7 @@
 
    The password is stored encrypted (AES-256-GCM). The key comes from the
    environment variable MAIL_KEY (32 bytes, base64) or, if that is not set,
-   from the file mail.key next to this script, created on first use with
+   from the file mail.key in DATA_DIR (the data volume, else next to this script), created on first use with
    permissions 600. Whoever can read both the database and the key can read
    the password: use an account made for the survey where possible. */
 const net = require("node:net");
@@ -21,7 +21,7 @@ function key() {
     const k = Buffer.from(process.env.MAIL_KEY, "base64");
     if (k.length === 32) return k;
   }
-  const f = path.join(__dirname, "mail.key");
+  const f = path.join(process.env.DATA_DIR || __dirname, "mail.key");
   try { const k = Buffer.from(fs.readFileSync(f, "utf8").trim(), "base64"); if (k.length === 32) return k; } catch (e) { /* create below */ }
   const k = crypto.randomBytes(32);
   fs.writeFileSync(f, k.toString("base64") + "\n", { mode: 0o600 });
